@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import payload from "@/payload";
-
-// Revalidate every 5 minutes
-export const revalidate = 300;
+import { unstable_cache } from "next/cache";
+import { CALENDAR_TAG } from "@/utils/siteRevalidation";
 
 // Helper to format date to iCalendar format (YYYYMMDD or YYYYMMDDTHHMMSSZ)
 function formatDateToICS(date: Date, allDay: boolean = false): string {
@@ -93,6 +91,30 @@ function getCategoryLabel(type: string): string {
   }
 }
 
+// Share one snapshot across all class combinations. Importing Payload opens a
+// database connection, so even a cold function must defer it until a cache miss.
+const getCalendar = unstable_cache(
+  async () => {
+    const { default: payload } = await import("@/payload");
+    const { docs } = await payload.find({
+      collection: "events",
+      depth: 1,
+      populate: { classes: { name: true } },
+      pagination: false,
+      sort: "date",
+    });
+    return {
+      timestamp: formatDateToICS(new Date()),
+      events: docs.map((event) => ({
+        ...event,
+        description: extractPlainText(event.description),
+      })),
+    };
+  },
+  ["calendar-feed-v1"],
+  { revalidate: 86400, tags: [CALENDAR_TAG] },
+);
+
 export async function GET(request: NextRequest) {
   try {
     // Parse class filter from query parameters
@@ -105,16 +127,8 @@ export async function GET(request: NextRequest) {
           .filter((id) => !isNaN(id))
       : [];
 
-    // Keep past events in subscriptions as well as on the school calendar.
-    const eventsResult = await payload.find({
-      collection: "events",
-      depth: 2,
-      pagination: false,
-      sort: "date",
-    });
-
-    // Filter events based on class selection
-    let events = eventsResult.docs;
+    const { events: allEvents, timestamp } = await getCalendar();
+    let events = allEvents;
 
     if (filterClassIds.length > 0) {
       events = events.filter((event) => {
@@ -223,9 +237,6 @@ export async function GET(request: NextRequest) {
       // Create UID based on event ID and domain
       const uid = `event-${event.id}@sappertonschool.org`;
 
-      // Get description text
-      const description = extractPlainText(event.description);
-
       // Get class names if any
       let classInfo = "";
       if (event.classes && event.classes.length > 0) {
@@ -239,11 +250,11 @@ export async function GET(request: NextRequest) {
         }
       }
 
-      const fullDescription = classInfo + description;
+      const fullDescription = classInfo + event.description;
 
       lines.push("BEGIN:VEVENT");
       lines.push(`UID:${uid}`);
-      lines.push(`DTSTAMP:${formatDateToICS(new Date())}`);
+      lines.push(`DTSTAMP:${timestamp}`);
 
       if (isAllDay) {
         lines.push(`DTSTART;VALUE=DATE:${formatDateToICS(startDate, true)}`);
@@ -280,7 +291,7 @@ export async function GET(request: NextRequest) {
         "Content-Type": "text/calendar; charset=utf-8",
         "Content-Disposition":
           'attachment; filename="sapperton-school-calendar.ics"',
-        "Cache-Control": "public, max-age=300, s-maxage=300",
+        "Cache-Control": "no-store",
       },
     });
   } catch (error) {

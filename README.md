@@ -164,7 +164,13 @@ or push updated content into already-open visitor tabs.
 The hourly fallback is needed even without CMS edits because upcoming events and
 club states change with the clock. Time-based ISR serves cached content while
 refreshing in the background, so this is a refresh interval, not a strict freshness
-deadline. The calendar subscription feed retains its separate five-minute cache.
+deadline.
+
+All calendar subscription URLs share one 24-hour server-side event snapshot.
+The route lives outside `(site)` so unrelated layout invalidations leave it warm.
+Event and class saves and deletions expire the snapshot on the next request.
+Only a cache miss or refresh loads Payload. Subscribers see changes on their
+next poll, with no extra HTTP cache delay.
 
 Scripts using Payload outside Next.js must pass
 `context: { skipRevalidation: true }` and arrange a deployment or invalidation

@@ -26,7 +26,7 @@ import slugify from "slugify";
 import { HeroWords } from "./globals/heroWords";
 import { HeadteacherWelcome } from "./globals/headteacherWelcome";
 import { ClubInformation } from "./globals/clubInformation";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import {
   withSiteRevalidation,
   withGlobalSiteRevalidation,
@@ -75,7 +75,7 @@ export default buildConfig({
     NewsArticles,
     Letters,
     Media,
-  ].map((collection) => withSiteRevalidation(collection, invalidateSite)).concat(Users),
+  ].map((collection) => withSiteRevalidation(collection, invalidateSite, revalidateTag)).concat(Users),
   globals: [HeroWords, HeadteacherWelcome, ClubInformation].map((global) =>
     withGlobalSiteRevalidation(global, invalidateSite),
   ),

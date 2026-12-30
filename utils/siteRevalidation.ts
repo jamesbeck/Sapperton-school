@@ -1,12 +1,22 @@
 import type { CollectionConfig, GlobalConfig } from "payload";
 
+export const CALENDAR_TAG = "calendar-feed";
+
 // Content is shared across menus, cards, related articles and rich text. Invalidate
 // the public layout conservatively so renamed/deleted records cannot leave stale
 // references elsewhere. Keep admin/user operations outside this policy.
 export function withSiteRevalidation(
   collection: CollectionConfig,
-  invalidate: () => void,
+  invalidateSite: () => void,
+  invalidateTag: (tag: string) => void,
 ): CollectionConfig {
+  function invalidate() {
+    invalidateSite();
+    if (collection.slug === "events" || collection.slug === "classes") {
+      invalidateTag(CALENDAR_TAG);
+    }
+  }
+
   return {
     ...collection,
     hooks: {
