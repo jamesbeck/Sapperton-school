@@ -1,5 +1,6 @@
 import { sortSubjects } from "@/utils/curriculum";
-import { isActiveClub } from "@/utils/clubBlocks";
+import { SchoolClock } from "@/components/schoolClock";
+import { schoolDay } from "@/utils/schoolDay";
 import type { Metadata, Viewport } from "next";
 import { geistSans, geistMono, bodoniModa } from "@/fonts";
 import "./globals.css";
@@ -13,8 +14,8 @@ import { Analytics } from "@vercel/analytics/react";
 import SchoolAssistant from "@/components/schoolAssistant";
 import { AssistantPlacementProvider } from "@/components/assistantPlacement";
 
-// CMS hooks invalidate content changes; hourly ISR also refreshes date-based menus.
-export const revalidate = 3600;
+// CMS hooks invalidate content changes; the browser updates date-based menus.
+export const revalidate = 2592000;
 
 const payload = await getPayload({ config: configPromise });
 
@@ -224,19 +225,21 @@ export default async function RootLayout({
       <body
         className={`antialiased ${geistSans.variable} ${geistMono.variable} ${bodoniModa.variable}`}
       >
-        <Header
-          menuItems={menuItemsGrouped}
-          footerMenuItems={footerMenuItemsGrouped}
-          classes={classes.docs || []}
-          clubs={clubs.docs
-            .filter((club) => isActiveClub(club))
-            .map(({ id, name, slug }) => ({ id, name, slug }))}
-        />
-        <AssistantPlacementProvider>
-          {children}
-          <SchoolAssistant />
-        </AssistantPlacementProvider>
-        <Footer />
+        <SchoolClock initialDay={schoolDay()}>
+          <Header
+            menuItems={menuItemsGrouped}
+            footerMenuItems={footerMenuItemsGrouped}
+            classes={classes.docs || []}
+            clubs={clubs.docs.map(({ id, name, slug, blocks }) => ({
+              id, name, slug, ends: (blocks ?? []).map(block => block.endDate.slice(0, 10)),
+            }))}
+          />
+          <AssistantPlacementProvider>
+            {children}
+            <SchoolAssistant />
+          </AssistantPlacementProvider>
+          <Footer />
+        </SchoolClock>
         <Analytics />
       </body>
     </html>

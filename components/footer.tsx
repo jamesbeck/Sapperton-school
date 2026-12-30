@@ -1,3 +1,4 @@
+import { SchoolYear } from "./schoolClock";
 import Container from "./container";
 import Link from "next/link";
 import Image from "next/image";
@@ -5,7 +6,6 @@ import { Phone, Mail, MapPin, Instagram, Facebook } from "lucide-react";
 import { bodoniModa } from "@/fonts";
 
 export default function Footer() {
-  const currentYear = new Date().getFullYear();
 
   return (
     <div className="mt-16">
@@ -146,7 +146,7 @@ export default function Footer() {
         {/* Copyright */}
         <div className="mt-12 pt-8 border-t border-white/20 text-center text-white/80 text-sm">
           <p>
-            © {currentYear} Sapperton C of E Primary School. All rights
+            © <SchoolYear /> Sapperton C of E Primary School. All rights
             reserved.
           </p>
         </div>

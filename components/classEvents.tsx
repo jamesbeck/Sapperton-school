@@ -1,10 +1,16 @@
 "use client";
+import { upcoming } from "@/utils/schoolDay";
+import { useSchoolDay } from "./schoolClock";
 import { Event } from "@/payload-types";
 import EventCard from "@/components/eventCard";
 import Link from "next/link";
 import { Calendar } from "lucide-react";
 
-export default function ClassEvents({ events }: { events: Event[] }) {
+export default function ClassEvents({ events: schedule, week = false }: { events: Event[]; week?: boolean }) {
+  const events = upcoming(schedule, useSchoolDay(), week).slice(0, 10);
+  if (!events.length && week) {
+    return <p className="text-white/80 text-center">No events scheduled in the next 7 days.</p>;
+  }
   if (events.length === 0) {
     return (
       <div className="text-center py-8">

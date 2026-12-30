@@ -9,7 +9,7 @@ import { notFound } from "next/navigation";
 import { Calendar, Clock, Tag } from "lucide-react";
 import { Media, Class } from "@/payload-types";
 
-export const revalidate = 3600;
+export const revalidate = 2592000;
 
 export default async function EventDetailPage({
   params,

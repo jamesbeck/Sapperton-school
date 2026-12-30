@@ -1,3 +1,4 @@
+import { clubSummary } from "@/utils/clubSummary";
 import Link from "next/link";
 import Banner from "@/components/banner";
 import Container from "@/components/container";
@@ -14,7 +15,7 @@ import ClubCard from "@/components/clubCard";
 import ClassCard from "@/components/classCard";
 import NewsCard from "@/components/newsCard";
 
-export const revalidate = 3600;
+export const revalidate = 2592000;
 
 export default async function NewsArticlePage({
   params,
@@ -134,7 +135,7 @@ export default async function NewsArticlePage({
             <div className="flex gap-8 justify-center flex-wrap">
               {article.clubs.map((club) =>
                 typeof club === "object" && club ? (
-                  <ClubCard club={club} key={club.id} />
+                  <ClubCard club={clubSummary(club)} key={club.id} />
                 ) : null,
               )}
             </div>

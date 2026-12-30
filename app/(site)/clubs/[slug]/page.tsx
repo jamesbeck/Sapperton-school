@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { Metadata } from "next";
 import { cache } from "react";
 import { notFound } from "next/navigation";
@@ -13,10 +12,9 @@ import H2 from "@/components/ui/h2";
 import StaffCard from "@/components/staffCard";
 import NewsCard from "@/components/newsCard";
 import ImageGallery from "@/components/imageGallery";
-import ClubBlockDetails from "@/components/clubBlockDetails";
-import { getBlockState, getClubState } from "@/utils/clubBlocks";
+import { ClubTerms, TeamHeading } from "@/components/clubTerms";
 
-export const revalidate = 3600;
+export const revalidate = 2592000;
 type Props = { params: Promise<{ slug: string }> };
 
 const getClub = cache(async (slug: string) => {
@@ -35,26 +33,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const club = await getClub((await params).slug);
   return {
     title: club.name,
-    description: getClubState(club.blocks) === "past"
-      ? `Explore ${club.name} at Sapperton School, with photos, news and past term details. Check our current and upcoming clubs for confirmed dates.`
-      : `Find out about ${club.name} at Sapperton School, including weekly sessions, staff, photos and news.`,
+    description: `Explore ${club.name} at Sapperton School, including term dates, staff, photos and news.`,
     alternates: { canonical: `/clubs/${club.slug}` },
   };
 }
 
 export default async function ClubPage({ params }: Props) {
   const club = await getClub((await params).slug);
-  const archived = getClubState(club.blocks) === "past";
   const banner = typeof club.banner === "object" ? club.banner : null;
-  const blocks = [...(club.blocks || [])].sort((a, b) =>
-    a.startDate.localeCompare(b.startDate),
-  );
-  const activeBlocks = blocks.filter(
-    (block) => getBlockState(block) !== "past",
-  );
-  const pastBlocks = blocks
-    .filter((block) => getBlockState(block) === "past")
-    .reverse();
   const staff = [...(club.teachers || []), ...(club.otherTeachers || [])]
     .filter(
       (person): person is Staff =>
@@ -99,44 +85,21 @@ export default async function ClubPage({ params }: Props) {
       <Container>
         <div className="flex flex-col gap-8">
           <H1>{club.name}</H1>
-          {archived && (
-            <div className="rounded-xl bg-sapperton-green/5 p-6 text-center">
-              <p className="font-semibold">Not currently running</p>
-              <p>We offer different clubs throughout the year, and some return in the same term each year. This club isn’t running at the moment; check our current and upcoming clubs for confirmed dates.</p>
-              <Link href="/clubs" className="mt-3 inline-block underline underline-offset-4">Explore our current clubs</Link>
-            </div>
-          )}
-          <p className="text-center">{club.years}</p>
-          {club.description && (
-            <RichText
-              data={club.description}
-              className="page-content text-center"
-            />
-          )}
-          {activeBlocks.map((block) => (
-            <ClubBlockDetails key={block.id} block={block} />
-          ))}
-          {!blocks.length && (
-            <p className="text-center">Term details will be confirmed soon.</p>
-          )}
-          {pastBlocks.length > 0 && (
-            <details className="rounded-xl border border-sapperton-green/20 p-6">
-              <summary className="cursor-pointer font-semibold">
-                Previous term blocks ({pastBlocks.length})
-              </summary>
-              <div className="mt-6 flex flex-col gap-6">
-                {pastBlocks.map((block) => (
-                  <ClubBlockDetails key={block.id} block={block} />
-                ))}
-              </div>
-            </details>
-          )}
+          <ClubTerms terms={club.blocks}>
+            <p className="text-center">{club.years}</p>
+            {club.description && (
+              <RichText
+                data={club.description}
+                className="page-content text-center"
+              />
+            )}
+          </ClubTerms>
         </div>
       </Container>
       {staff.length > 0 && (
         <Container colour="green">
           <div className="flex flex-col gap-8 items-center">
-            <H2 className="text-white">{archived ? "Previous club team" : `${club.name} Team`}</H2>
+            <H2 className="text-white"><TeamHeading terms={club.blocks} name={club.name} /></H2>
             <div className="flex flex-wrap justify-center gap-12">
               {staff.map((person) => (
                 <StaffCard staff={person} key={person.id} />

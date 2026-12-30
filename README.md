@@ -147,8 +147,7 @@ stored PE day selections.
 
 ## Public page caching
 
-Public pages use one-hour Incremental Static Regeneration (ISR), rather than
-30-second revalidation. Existing content, news, class, club, event and staff
+Public pages use 30-day Incremental Static Regeneration (ISR). Existing content, news, class, club, event and staff
 detail pages are pre-rendered during production builds. Newly created URLs render
 on their first visit and are then cached. Preview remains request-rendered.
 
@@ -161,10 +160,14 @@ It does mean a CMS save invalidates all public pages, not just the edited page.
 Pages regenerate on their next visit; saves do not eagerly rebuild the website
 or push updated content into already-open visitor tabs.
 
-The hourly fallback is needed even without CMS edits because upcoming events and
-club states change with the clock. Time-based ISR serves cached content while
-refreshing in the background, so this is a refresh interval, not a strict freshness
-deadline.
+The shared SchoolClock starts with the rendered date and checks London time
+on hydration, at UK midnight and when a tab resumes. It makes no network calls.
+The homepage shows today and the next six days. Class pages take the next ten
+events after date filtering. Multi-day events stay visible through their end date.
+Open days, club menus, staff links, archive membership, term blocks and booking
+links follow the same clock. Keep date-dependent filtering in these components
+so a cached page can advance without a CMS save. Without JavaScript the HTML
+shows the date state from its last render.
 
 All calendar subscription URLs share one 24-hour server-side event snapshot.
 The route lives outside `(site)` so unrelated layout invalidations leave it warm.

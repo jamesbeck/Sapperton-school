@@ -1,6 +1,8 @@
+"use client";
+import { useSchoolDate } from "./schoolClock";
 import Image from "next/image";
 import Link from "next/link";
-import type { Club } from "@/payload-types";
+import type { ClubSummary } from "@/utils/clubSummary";
 import ClubSessions from "@/components/clubSessions";
 import {
   countBlockSessions,
@@ -11,10 +13,11 @@ import {
   getFeaturedBlock,
 } from "@/utils/clubBlocks";
 
-export default function ClubCard({ club }: { club: Club }) {
+export default function ClubCard({ club }: { club: ClubSummary }) {
+  const now = useSchoolDate();
   const image = typeof club.image === "object" ? club.image : null;
-  const state = getClubState(club.blocks);
-  const block = getFeaturedBlock(club.blocks);
+  const state = getClubState(club.blocks, now);
+  const block = getFeaturedBlock(club.blocks, now);
   return (
     <Link
       href={`/clubs/${club.slug}`}
@@ -62,7 +65,7 @@ export default function ClubCard({ club }: { club: Club }) {
             </p>
             <p>
               {countBlockSessions(block)} sessions
-              {getBlockState(block) === "past" ? " · Previous block" : ""}
+              {getBlockState(block, now) === "past" ? " · Previous block" : ""}
             </p>
           </div>
           <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-sapperton-green/20 pt-4">

@@ -1,3 +1,4 @@
+import { futureEvents } from "@/utils/futureEvents";
 import Hero from "@/components/hero";
 import { InlineAssistant } from "@/components/assistantPlacement";
 import HeadMessage from "@/components/headMessage";
@@ -14,7 +15,7 @@ import Link from "next/link";
 import { CalendarDays } from "lucide-react";
 import type { Metadata } from "next";
 
-export const revalidate = 3600;
+export const revalidate = 2592000;
 
 export const metadata: Metadata = {
   alternates: {
@@ -43,21 +44,6 @@ export default async function Home({}) {
     slug: "hero-words",
   });
 
-  // Fetch upcoming Open Day events
-  const openDaysResult = await payload.find({
-    collection: "events",
-    where: {
-      type: {
-        equals: "open-day",
-      },
-      date: {
-        greater_than_equal: new Date().toISOString(),
-      },
-    },
-    sort: "date",
-    pagination: false,
-  });
-
   // Fetch latest news articles
   const latestNews = await payload.find({
     collection: "newsArticles",
@@ -66,35 +52,14 @@ export default async function Home({}) {
     depth: 2,
   });
 
-  // Fetch upcoming events (next 7 days only)
-  const sevenDaysFromNow = new Date();
-  sevenDaysFromNow.setDate(sevenDaysFromNow.getDate() + 7);
-
-  const upcomingEvents = await payload.find({
-    collection: "events",
-    depth: 2,
-    limit: 10,
-    sort: "date",
-    where: {
-      and: [
-        {
-          date: {
-            greater_than_equal: new Date().toISOString(),
-          },
-        },
-        {
-          date: {
-            less_than_equal: sevenDaysFromNow.toISOString(),
-          },
-        },
-      ],
-    },
-  });
+  // Fetch the whole remaining schedule so later weeks can roll into view.
+  const schedule = await futureEvents();
+  const openDays = schedule.filter(event => event.type === "open-day");
 
   return (
     <div>
       {/* AdmissionsPopup is disabled; its component is retained for future announcements. */}
-      <Hero words={heroWords} openDays={openDaysResult.docs} scrollTarget="ask-sapperton" />
+      <Hero words={heroWords} openDays={openDays} scrollTarget="ask-sapperton" />
       <InlineAssistant />
       <HeadMessage
         headteacherWelcome={headteacherWelcome}
@@ -107,13 +72,7 @@ export default async function Home({}) {
         <div className="flex flex-col gap-8 items-center">
           <div className="flex flex-col gap-8">
             <H2 className="text-white">Upcoming Events</H2>
-            {upcomingEvents.docs.length > 0 ? (
-              <ClassEvents events={upcomingEvents.docs} />
-            ) : (
-              <p className="text-white/80 text-center">
-                No events scheduled in the next 7 days.
-              </p>
-            )}
+            <ClassEvents events={schedule} week />
             <div className="flex justify-center">
               <Link
                 href="/events"
@@ -127,7 +86,7 @@ export default async function Home({}) {
         </div>
       </Container>
       <InstagramPreview />
-      <OpenDays openDays={openDaysResult.docs} />
+      <OpenDays openDays={openDays} />
     </div>
   );
 }

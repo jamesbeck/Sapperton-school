@@ -1,3 +1,4 @@
+import { useSchoolDate } from "./schoolClock";
 import Link from "next/link";
 import ClubSessions from "./clubSessions";
 import H2 from "./ui/h2";
@@ -11,7 +12,7 @@ import {
 
 export default function ClubBlockDetails({ block }: { block: ClubBlock }) {
   const count = countBlockSessions(block);
-  const state = getBlockState(block);
+  const state = getBlockState(block, useSchoolDate());
   const unavailable =
     state === "past" ||
     block.bookingStatus === "full" ||

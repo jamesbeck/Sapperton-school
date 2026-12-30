@@ -1,4 +1,6 @@
 "use client";
+import { upcoming } from "@/utils/schoolDay";
+import { useSchoolDay } from "./schoolClock";
 import Container from "@/components/container";
 import { bodoniModa } from "../fonts";
 import { AnimateIn } from "@/utils/animateIn";
@@ -6,7 +8,8 @@ import { Event } from "@/payload-types";
 import { CalendarDays, Phone, Mail } from "lucide-react";
 import { RichText } from "@payloadcms/richtext-lexical/react";
 
-export default function OpenDays({ openDays }: { openDays: Event[] }) {
+export default function OpenDays({ openDays: schedule }: { openDays: Event[] }) {
+  const openDays = upcoming(schedule, useSchoolDay());
   if (openDays.length === 0) return null;
 
   const formatDate = (dateString: string) => {

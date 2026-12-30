@@ -1,4 +1,6 @@
 "use client";
+import { upcoming } from "@/utils/schoolDay";
+import { useSchoolDay } from "./schoolClock";
 import { shuffleArray } from "@/utils/shuffleArray";
 import Container from "@/components/container";
 import Image from "next/image";
@@ -11,13 +13,14 @@ import { HeroWord, Event } from "@/payload-types";
 
 export default function Hero({
   words,
-  openDays,
+  openDays: schedule,
   scrollTarget = "head-message",
 }: {
   words: HeroWord;
   openDays: Event[];
   scrollTarget?: string;
 }) {
+  const openDays = upcoming(schedule, useSchoolDay());
   const scrollToOpenDays = () => {
     document
       .getElementById("open-days")

@@ -1,4 +1,3 @@
-import { isActiveClub } from "@/utils/clubBlocks";
 import Banner from "@/components/banner";
 import Container from "@/components/container";
 import payload from "@/payload";
@@ -7,13 +6,14 @@ import Breadcrumbs from "@/components/breadcrumbs";
 import H2 from "@/components/ui/h2";
 import { RichText } from "@payloadcms/richtext-lexical/react";
 import { notFound } from "next/navigation";
-import ClubCard from "@/components/clubCard";
+import { StaffClubs } from "@/components/clubLists";
+import { clubSummary } from "@/utils/clubSummary";
 import ClassCard from "@/components/classCard";
 import NewsCard from "@/components/newsCard";
 import H1 from "@/components/ui/h1";
 import Image from "next/image";
 
-export const revalidate = 3600;
+export const revalidate = 2592000;
 
 export default async function StaffPage({
   params,
@@ -72,7 +72,6 @@ export default async function StaffPage({
     },
   });
 
-  const activeClubs = clubs.docs.filter((club) => isActiveClub(club));
 
   // Fetch news articles by this author
   const newsArticles = await payload.find({
@@ -142,18 +141,7 @@ export default async function StaffPage({
         )}
       </Container>
 
-      {activeClubs.length > 0 && (
-        <Container>
-          <div className="flex flex-col gap-8">
-            <H2>Clubs</H2>
-            <div className="flex flex-wrap gap-12 justify-center">
-              {activeClubs.map((club) => (
-                <ClubCard club={club} key={club.id} />
-              ))}
-            </div>
-          </div>
-        </Container>
-      )}
+      <StaffClubs clubs={clubs.docs.map(clubSummary)} />
 
       <Container>
         <div className="flex flex-col gap-8">

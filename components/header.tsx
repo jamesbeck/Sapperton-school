@@ -1,4 +1,5 @@
 "use client";
+import { useSchoolDay } from "./schoolClock";
 import { Menu, X, Instagram, Facebook, ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
@@ -24,13 +25,14 @@ export default function Header({
   menuItems: GroupedMenuItem[];
   footerMenuItems: GroupedMenuItem[];
   classes: Class[];
-  clubs: Pick<Club, "id" | "name" | "slug">[];
+  clubs: (Pick<Club, "id" | "name" | "slug"> & { ends: string[] })[];
 }) {
+  const today = useSchoolDay();
   const clubMenu = {
     id: -1,
     title: "Our Clubs",
     href: "/clubs",
-    children: clubs.map((club) => ({
+    children: clubs.filter(club => club.ends.some(end => end >= today)).map((club) => ({
       id: club.id,
       title: club.name,
       href: `/clubs/${club.slug}`,

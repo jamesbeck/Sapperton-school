@@ -1,3 +1,4 @@
+import { futureEvents } from "@/utils/futureEvents";
 import { notFound } from "next/navigation";
 import Banner from "@/components/banner";
 import Container from "@/components/container";
@@ -24,7 +25,7 @@ import {
   MusicIcon,
 } from "lucide-react";
 
-export const revalidate = 3600;
+export const revalidate = 2592000;
 
 function getFileIcon(filename: string) {
   const ext = filename.split(".").pop()?.toLowerCase();
@@ -119,26 +120,7 @@ export default async function StaffPage({
   });
 
   // Fetch upcoming events for this class
-  const classEvents = await payload.find({
-    collection: "events",
-    depth: 2,
-    limit: 10,
-    sort: "date",
-    where: {
-      and: [
-        {
-          classes: {
-            equals: schoolClass.id,
-          },
-        },
-        {
-          date: {
-            greater_than_equal: new Date().toISOString(),
-          },
-        },
-      ],
-    },
-  });
+  const classEvents = await futureEvents(schoolClass.id);
 
   const allTeachers = [
     ...(schoolClass?.primaryTeachers || []),
@@ -208,7 +190,7 @@ export default async function StaffPage({
       <Container>
         <div className="flex flex-col gap-8">
           <H2>Upcoming Events</H2>
-          <ClassEvents events={classEvents.docs} />
+          <ClassEvents events={classEvents} />
         </div>
       </Container>
 

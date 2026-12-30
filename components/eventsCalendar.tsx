@@ -1,4 +1,5 @@
 "use client";
+import { useSchoolDay } from "./schoolClock";
 import { Event, Class } from "@/payload-types";
 import EventCard from "@/components/eventCard";
 import { useCallback, useMemo, useRef, useState } from "react";
@@ -107,7 +108,9 @@ export default function EventsCalendar({ events }: { events: Event[] }) {
   const [selectedMonth, setSelectedMonth] = useState<string>("");
   const [viewType, setViewType] = useState<ViewType>("calendar");
   const [calendarView, setCalendarView] = useState<View>(Views.MONTH);
-  const [calendarDate, setCalendarDate] = useState<Date>(new Date());
+  const today = useSchoolDay();
+  const [selectedDate, setCalendarDate] = useState<Date | null>(null);
+  const calendarDate = useMemo(() => selectedDate ?? new Date(today + "T12:00:00"), [selectedDate, today]);
   const [showSubscribeMenu, setShowSubscribeMenu] = useState(false);
   const [copied, setCopied] = useState(false);
   const [hiddenTypes, setHiddenTypes] = useState<Set<EventType>>(new Set());
